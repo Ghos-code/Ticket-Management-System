@@ -1,9 +1,10 @@
 package com.springboot.controller;
 
 import com.springboot.common.Result;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
-
+@RequiredArgsConstructor
 @RestController
 public class UserController{
 //    @RequestMapping(value="/asd/1",method={RequestMethod.GET,RequestMethod.POST})
