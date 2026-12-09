@@ -2,6 +2,8 @@ package com.springboot.service.impl;
 
 import com.springboot.dto.TicketCreateDTO;
 import com.springboot.entity.Ticket;
+import com.springboot.exception.BusinessException;
+import com.springboot.exception.ErrorCode;
 import com.springboot.mapper.TicketDao;
 import com.springboot.service.TicketService;
 import com.springboot.vo.TicketVO;
@@ -41,9 +43,9 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     public TicketVO getTicketById(Long id) {
-        return ticketDao.findById(id)
-                .map(TicketVO::from)
-                .orElse(null);
+        Ticket ticket = ticketDao.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.TICKET_NOT_FOUND));
+        return TicketVO.from(ticket);
     }
 
     @Override

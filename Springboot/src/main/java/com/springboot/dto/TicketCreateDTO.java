@@ -2,6 +2,7 @@ package com.springboot.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -16,6 +17,7 @@ public class TicketCreateDTO {
 
     private String category;
 
+    @Positive(message = "创建人ID必须大于零")
     @NotNull(message = "创建人ID不能为空")
     private Long creatorId;
 }
