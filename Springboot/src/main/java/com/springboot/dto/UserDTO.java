@@ -1,4 +1,4 @@
-package com.springboot.DTO;
+package com.springboot.dto;
 
 public class UserDTO {
     private String name;

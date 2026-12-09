@@ -1,0 +1,34 @@
+package com.springboot.vo;
+
+import com.springboot.entity.Ticket;
+import com.springboot.dto.TicketCreateDTO;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+@Data
+public class TicketVO {
+    private Long id;
+    private String ticketNum;
+    private String category;
+    private String title;
+    private String content;
+    private String status;
+    private Long creatorId;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
+
+    public static TicketVO from(Ticket ticket) {
+        TicketVO vo = new TicketVO();
+        vo.setId(ticket.getId());
+        vo.setTicketNum(ticket.getTicketNum());
+        vo.setStatus(ticket.getStatus());
+        vo.setTitle(ticket.getTitle());
+        vo.setCategory(ticket.getCategory());
+        vo.setContent(ticket.getContent());
+        vo.setCreatorId(ticket.getCreatorId());
+        vo.setCreateTime(ticket.getCreateTime());
+        vo.setUpdateTime(ticket.getUpdateTime());
+        return vo;
+    }
+
+}

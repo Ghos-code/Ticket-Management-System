@@ -1,6 +1,5 @@
-package com.springboot.Controller;
+package com.springboot.controller;
 
-import com.springboot.DTO.UserDTO;
 import com.springboot.common.Result;
 import org.springframework.web.bind.annotation.*;
 
