@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: Ticket-Management-System
+  profiles:
+    active: dev
