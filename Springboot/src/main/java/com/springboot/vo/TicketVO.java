@@ -13,7 +13,9 @@ public class TicketVO {
     private String title;
     private String content;
     private String status;
+    private Integer version;
     private Long creatorId;
+    private Long assigneeId;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 
@@ -26,8 +28,8 @@ public class TicketVO {
         vo.setCategory(ticket.getCategory());
         vo.setContent(ticket.getContent());
         vo.setCreatorId(ticket.getCreatorId());
-        vo.setCreateTime(ticket.getCreateTime());
-        vo.setUpdateTime(ticket.getUpdateTime());
+        vo.setAssigneeId(ticket.getAssigneeId());
+        vo.setCreateTime(ticket.getCreatedTime());
         return vo;
     }
 

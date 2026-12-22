@@ -14,7 +14,7 @@ public class TicketCreateDTO {
 
     @NotBlank(message = "故障内容不能为空")
     private String content;
-
+    @NotBlank(message = "种类不能为空")
     private String category;
 
     @Positive(message = "创建人ID必须大于零")

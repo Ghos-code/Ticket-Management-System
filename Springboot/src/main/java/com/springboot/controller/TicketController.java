@@ -17,7 +17,6 @@ import java.util.List;
 @RequestMapping("/api/v1/tickets")
 @RequiredArgsConstructor
 public class TicketController {
-    private final TicketDao ticketDao;
     private final TicketService ticketService;
 
     @PostMapping
