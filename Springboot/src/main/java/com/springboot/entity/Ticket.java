@@ -25,7 +25,7 @@ public class Ticket {
     private String status;
     private Integer version;
     private Long creatorId;
+    @TableField("assigned_id")
     private Long assigneeId;
     private LocalDateTime createdTime;
-    private LocalDateTime updateTime;
 }

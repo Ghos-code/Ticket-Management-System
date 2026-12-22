@@ -16,14 +16,17 @@ public class TicketVO {
     private Integer version;
     private Long creatorId;
     private Long assigneeId;
+    private String creatorName;
+    private String assigneeName;
     private LocalDateTime createTime;
-    private LocalDateTime updateTime;
+
 
     public static TicketVO from(Ticket ticket) {
         TicketVO vo = new TicketVO();
         vo.setId(ticket.getId());
         vo.setTicketNum(ticket.getTicketNum());
         vo.setStatus(ticket.getStatus());
+        vo.setVersion(ticket.getVersion());
         vo.setTitle(ticket.getTitle());
         vo.setCategory(ticket.getCategory());
         vo.setContent(ticket.getContent());
