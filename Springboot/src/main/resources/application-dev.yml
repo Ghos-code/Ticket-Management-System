@@ -10,3 +10,7 @@ spring:
 logging:
   level:
     com.springboot: debug
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

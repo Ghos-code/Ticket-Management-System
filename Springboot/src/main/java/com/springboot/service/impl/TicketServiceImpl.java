@@ -1,5 +1,7 @@
 package com.springboot.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.springboot.dto.TicketCreateDTO;
 import com.springboot.entity.Ticket;
 import com.springboot.exception.BusinessException;
@@ -27,6 +29,12 @@ public class TicketServiceImpl implements TicketService {
     private final TicketMapper ticketMapper;
 
     @Override
+    public IPage<TicketVO> listTickets(int pageNum, int pageSize, String status, String keyword) {
+        Page<TicketVO> page = new Page<>(pageNum, pageSize);
+        return ticketMapper.selectTicketPage(page, status, keyword);
+    }
+
+    @Override
     public TicketVO createTicket(TicketCreateDTO dto) {
         String date = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE); // 例如 20261221
         int random = ThreadLocalRandom.current().nextInt(1000, 10000);
@@ -37,7 +45,7 @@ public class TicketServiceImpl implements TicketService {
         ticket.setCategory(dto.getCategory());
         ticket.setCreatorId(dto.getCreatorId());
         ticket.setStatus("OPEN");
-        ticket.setCreatedTime(LocalDateTime.now()); // 注意核对字段名是 createTime 还是 createdTime
+        ticket.setCreatedTime(LocalDateTime.now());
         ticket.setVersion(0);
 
         ticketMapper.insert(ticket);
@@ -52,20 +60,6 @@ public class TicketServiceImpl implements TicketService {
             throw new BusinessException(ErrorCode.TICKET_NOT_FOUND);
         }
         return TicketVO.from(ticket);
-    }
-
-    @Override
-    public List<TicketVO> listTickets(String status, Integer page) {
-        LambdaQueryWrapper<Ticket> wrapper = new LambdaQueryWrapper<Ticket>()
-                .eq(StringUtils.hasText(status), Ticket::getStatus, status)
-                .orderByDesc(Ticket::getId);
-
-        List<Ticket> tickets = ticketMapper.selectList(wrapper);
-        List<TicketVO> result = new ArrayList<>();
-        for (Ticket ticket : tickets) {
-            result.add(TicketVO.from(ticket));
-        }
-        return result;
     }
 
     @Override

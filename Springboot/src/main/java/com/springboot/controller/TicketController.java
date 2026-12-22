@@ -1,5 +1,6 @@
 package com.springboot.controller;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.springboot.common.Result;
 import com.springboot.dto.TicketCreateDTO;
 import com.springboot.entity.Ticket;
@@ -32,10 +33,12 @@ public class TicketController {
         return Result.success(vo);
     }
     @GetMapping
-    public Result<List<TicketVO>> listTickets(
+    public Result<IPage<TicketVO>> listTickets(
+            @RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) String status,
-            @RequestParam(defaultValue = "1") Integer page){
-        return Result.success(ticketService.listTickets(status,page));
+            @RequestParam(required = false) String keyword) {
+        return Result.success(ticketService.listTickets(pageNum, pageSize, status, keyword));
     }
     @PatchMapping("{id}/status")
     public Result<TicketVO> updateTicket(
