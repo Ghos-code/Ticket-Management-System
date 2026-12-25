@@ -7,8 +7,10 @@ import com.springboot.dto.TicketCreateDTO;
 
 import java.util.List;
 
+
 public interface TicketService {
     TicketVO createTicket(TicketCreateDTO dto);
+    TicketVO assignTicket(Long id,Long assigneeId);
     TicketVO updateTicketStatus(Long id,String status);
     TicketVO getTicketById(Long id);
     IPage<TicketVO> listTickets(int pageNum, int pageSize, String status, String keyword);
