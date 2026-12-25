@@ -2,6 +2,8 @@ package com.springboot.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.springboot.dto.TicketCreateDTO;
 import com.springboot.entity.Ticket;
 import com.springboot.entity.TicketHistory;
@@ -14,10 +16,12 @@ import com.springboot.service.TicketService;
 import com.springboot.vo.TicketVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -32,6 +36,11 @@ public class TicketServiceImpl implements TicketService {
 
     private final TicketMapper ticketMapper;
     private final TicketHistoryMapper ticketHistoryMapper;
+    private final StringRedisTemplate stringRedisTemplate;
+    private final ObjectMapper objectMapper;
+
+    private static final String TICKET_CACHE_PREFIX = "ticket:detail:";
+    private static final String EMPTY_CACHE_VALUE = "";//空标记，防止穿透
 
     @Override
     public IPage<TicketVO> listTickets(int pageNum, int pageSize, String status, String keyword) {
@@ -60,11 +69,39 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     public TicketVO getTicketById(Long id) {
+        String cacheKey = TICKET_CACHE_PREFIX + id;
+        //查看Redis缓存
+        String cachedJson = stringRedisTemplate.opsForValue().get(cacheKey);
+        if(cachedJson != null) {
+            //缓存命中空标记
+            if(EMPTY_CACHE_VALUE.equals(cachedJson)) {
+                log.info("命中 Redis 空缓存,id={}",id);
+                throw new BusinessException(ErrorCode.TICKET_NOT_FOUND);
+            }
+            try{
+                log.info("命中 Redis 缓存,id={}",id);
+                return objectMapper.readValue(cachedJson, TicketVO.class);
+            }catch(JsonProcessingException e) {
+                log.warn("缓存反序列化失败,降级回源查库,id={}",id,e);
+            }
+        }
         Ticket ticket = ticketMapper.selectById(id);
         if (ticket == null) {
+            //数据库不存在—>写入空缓存2分钟持续
+            stringRedisTemplate.opsForValue().set(cacheKey, EMPTY_CACHE_VALUE,Duration.ofMinutes(2));
             throw new BusinessException(ErrorCode.TICKET_NOT_FOUND);
         }
-        return TicketVO.from(ticket);
+        //找到数据—>转为VO并回写到Redis(基础30分钟+随机0~300秒去除)
+        TicketVO vo = TicketVO.from(ticket);
+        try{
+            String json = objectMapper.writeValueAsString(vo);
+            long ttlSeconds = 30 * 60 + ThreadLocalRandom.current().nextLong(0,301);
+            stringRedisTemplate.opsForValue().set(cacheKey,json,Duration.ofSeconds(ttlSeconds));
+            log.info("回源MYSQL成功并写入Redis缓存,id={},ttl={}s",id,ttlSeconds);
+        }catch(JsonProcessingException e) {
+            log.warn("写入Redis缓存序列化失败,id={}",id,e);
+        }
+        return vo;
     }
 
     @Override
@@ -94,6 +131,7 @@ public class TicketServiceImpl implements TicketService {
         history.setRemark("状态流转：" + currentStatus.name() + "->" + targetStatus.name());
         history.setCreatedTime(LocalDateTime.now());
         ticketHistoryMapper.insert(history);
+        evictTicketCache(id);
 
        log.info("工单状态流转成功,id={}, {} -> {}", id,currentStatus,targetStatus);
        return TicketVO.from(ticket);
@@ -104,6 +142,7 @@ public class TicketServiceImpl implements TicketService {
         if (rows == 0) {
             throw new BusinessException(ErrorCode.TICKET_NOT_FOUND);
         }
+        evictTicketCache(id);
         log.info("删除工单成功, id={}", id);
         return true;
     }
@@ -134,7 +173,12 @@ public class TicketServiceImpl implements TicketService {
         history.setRemark("工单指派人 ID=" + assigneeId );
         history.setCreatedTime(LocalDateTime.now());
         ticketHistoryMapper.insert(history);
+        evictTicketCache(id);
         log.info("工单指派成功,id={},assigneeId={}", id, assigneeId);
         return TicketVO.from(ticket);
+    }
+    private void evictTicketCache(Long id) {
+        stringRedisTemplate.delete(TICKET_CACHE_PREFIX + id);
+        log.info("已主动删除工单 Redis 缓存, id={}", id);
     }
 }

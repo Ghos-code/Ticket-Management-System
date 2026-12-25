@@ -22,9 +22,9 @@ public enum TicketStatus {
          }
          return switch (this) {
              case OPEN -> next == ASSIGNED;
-             case ASSIGNED -> next == IN_PROGRESS;
-             case IN_PROGRESS -> next == RESOLVED;
-             case RESOLVED -> next == CLOSED;
+             case ASSIGNED -> next == IN_PROGRESS  || next == OPEN;
+             case IN_PROGRESS -> next == RESOLVED  || next == ASSIGNED;
+             case RESOLVED -> next == CLOSED || next == IN_PROGRESS;
              case CLOSED -> false;
          };
      }
