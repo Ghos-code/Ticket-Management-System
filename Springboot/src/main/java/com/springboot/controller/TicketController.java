@@ -48,7 +48,7 @@ public class TicketController {
         if(vo == null){
             return Result.fail(404,"工单不存在，修改失败");
         }
-        return Result.success(ticketService.getTicketById(id));
+        return Result.success(vo);
     }
     @PatchMapping("{id}/assign")
     public Result<TicketVO> updateTicketStatus(
