@@ -26,7 +26,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Slf4j
@@ -177,6 +179,36 @@ public class TicketServiceImpl implements TicketService {
         log.info("工单指派成功,id={},assigneeId={}", id, assigneeId);
         return TicketVO.from(ticket);
     }
+    @Override
+    public Map<String, Object> getStatusStats() {
+        Map<String, Long> counts = new LinkedHashMap<>();
+        for (TicketStatus status : TicketStatus.values()) {
+            counts.put(status.name(), 0L);
+        }
+        long total = 0L;
+        List<Map<String, Object>> rows = ticketMapper.countByStatus();
+        for (Map<String, Object> row : rows) {
+            Object statusObj = row.get("status");
+            Object cntObj = row.get("cnt");
+            if (statusObj != null && cntObj instanceof Number number) {
+                long cnt = number.longValue();
+                counts.put(statusObj.toString(), cnt);
+                total += cnt;
+            }
+        }
+        return Map.of("total", total, "counts", counts);
+    }
+
+    @Override
+    public List<TicketHistory> getTicketHistory(Long id) {
+        return ticketHistoryMapper.selectList(
+                new LambdaQueryWrapper<TicketHistory>()
+                        .eq(TicketHistory::getTicketId, id)
+                        .orderByDesc(TicketHistory::getCreatedTime)
+                        .orderByDesc(TicketHistory::getId)
+        );
+    }
+
     private void evictTicketCache(Long id) {
         stringRedisTemplate.delete(TICKET_CACHE_PREFIX + id);
         log.info("已主动删除工单 Redis 缓存, id={}", id);

@@ -32,4 +32,13 @@
         ORDER BY t.created_time DESC
     </select>
 
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT
+            t.status AS status,
+            COUNT(*) AS cnt
+        FROM tickets t
+        INNER JOIN users u1 ON t.creator_id = u1.id
+        GROUP BY t.status
+    </select>
+
 </mapper>

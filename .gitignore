@@ -57,3 +57,10 @@ storage/
 # ==================================
 build/
 out/
+
+# ==================================
+# Frontend (Node / Vite)
+# ==================================
+node_modules/
+dist/
+frontend/.env.local

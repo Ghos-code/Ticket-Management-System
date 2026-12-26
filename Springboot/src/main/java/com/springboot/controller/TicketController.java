@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.springboot.common.Result;
 import com.springboot.dto.TicketCreateDTO;
 import com.springboot.entity.Ticket;
+import com.springboot.entity.TicketHistory;
 import com.springboot.mapper.TicketDao;
 import com.springboot.service.TicketService;
 import com.springboot.vo.TicketVO;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/tickets")
@@ -23,6 +25,10 @@ public class TicketController {
     @PostMapping
     public Result<TicketVO> createTicket(@Valid @RequestBody TicketCreateDTO dto){
         return Result.success(ticketService.createTicket(dto));
+    }
+    @GetMapping("/stats")
+    public Result<Map<String, Object>> getStatusStats(){
+        return Result.success(ticketService.getStatusStats());
     }
     @GetMapping("/{id}")
     public Result<TicketVO> getTicketById(@PathVariable Long id){
@@ -39,6 +45,10 @@ public class TicketController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String keyword) {
         return Result.success(ticketService.listTickets(pageNum, pageSize, status, keyword));
+    }
+    @GetMapping("/{id}/history")
+    public Result<List<TicketHistory>> getTicketHistory(@PathVariable Long id){
+        return Result.success(ticketService.getTicketHistory(id));
     }
     @PatchMapping("{id}/status")
     public Result<TicketVO> updateTicket(
